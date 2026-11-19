@@ -1,0 +1,9 @@
+out/
+.idea/
+*.class
+*.iml
+reports/
+config.properties
+target/
+build/
+nbproject/private/
