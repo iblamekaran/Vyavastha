@@ -1,4 +1,4 @@
-import ui.DashboardFrame;
+ import ui.DashboardFrame;
 
 import javax.swing.SwingUtilities;
 
