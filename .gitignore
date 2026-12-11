@@ -1,9 +1,13 @@
 out/
+target/
+build/
+nbproject/private/
 .idea/
+.vscode/
 *.class
 *.iml
 reports/
 config.properties
-target/
-build/
-nbproject/private/
+generate_pptx.py
+generate_final_pptx.py
+*.pptx

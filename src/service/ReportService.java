@@ -17,28 +17,54 @@ import java.util.List;
 import java.util.Map;
 
 public class ReportService {
+    public static class SessionReport {
+        public final LocalDate date;
+        public final String slot;
+        public final int totalSeated;
+        public final Map<Room, List<Allocation>> byRoom;
+        public final Map<Integer, String> invigilators;
+
+        public SessionReport(LocalDate date, String slot, int totalSeated,
+                             Map<Room, List<Allocation>> byRoom, Map<Integer, String> invigilators) {
+            this.date = date;
+            this.slot = slot;
+            this.totalSeated = totalSeated;
+            this.byRoom = byRoom;
+            this.invigilators = invigilators;
+        }
+    }
+
     private final AllocationDAO dao = new AllocationDAO();
 
-    public String seatingChart(LocalDate date, String slot) {
+    public SessionReport getSessionReport(LocalDate date, String slot) {
+        ExamService.checkSlot(slot);
         List<Allocation> list = load(date, slot);
         Map<Integer, String> invigilators = dao.findInvigilators(date, slot);
         Map<Room, List<Allocation>> byRoom = new LinkedHashMap<>();
         for (Allocation a : list) {
             byRoom.computeIfAbsent(a.getSeat().getRoom(), k -> new ArrayList<>()).add(a);
         }
+        return new SessionReport(date, slot, list.size(), byRoom, invigilators);
+    }
+
+    public String seatingChart(LocalDate date, String slot) {
+        return formatSeatingChart(getSessionReport(date, slot));
+    }
+
+    public String formatSeatingChart(SessionReport report) {
         StringBuilder sb = new StringBuilder();
-        sb.append("SEATING CHART ").append(date).append(" ").append(slot).append("\n");
-        sb.append("Students seated: ").append(list.size()).append("\n\n");
-        for (Map.Entry<Room, List<Allocation>> e : byRoom.entrySet()) {
+        sb.append("SEATING CHART   ").append(report.date).append("   ").append(report.slot).append("\n");
+        sb.append("Students seated: ").append(report.totalSeated).append("\n\n");
+        for (Map.Entry<Room, List<Allocation>> e : report.byRoom.entrySet()) {
             Room room = e.getKey();
             String[][] cells = new String[room.getRows()][room.getCols()];
             for (Allocation a : e.getValue()) {
                 cells[a.getSeat().getRow() - 1][a.getSeat().getCol() - 1] =
-                        a.getStudent().getRollNo() + " (" + a.getStudent().getSubjectCode() + ")";
+                    a.getStudent().getRollNo() + " (" + a.getStudent().getSubjectCode() + ")";
             }
-            sb.append(room.getRoomName()).append(" [").append(room.getRows()).append("x")
-                    .append(room.getCols()).append("] Invigilator: ")
-                    .append(invigilators.getOrDefault(room.getRoomId(), "(none)")).append("\n");
+            sb.append(room.getRoomName()).append("  [").append(room.getRows()).append("x")
+                .append(room.getCols()).append("]   Invigilator: ")
+                .append(report.invigilators.getOrDefault(room.getRoomId(), "(none)")).append("\n");
             for (int r = 0; r < room.getRows(); r++) {
                 for (int c = 0; c < room.getCols(); c++) {
                     sb.append(String.format("%-16s", cells[r][c] == null ? "-" : cells[r][c]));
@@ -51,6 +77,7 @@ public class ReportService {
     }
 
     public Path exportCsv(LocalDate date, String slot) {
+        ExamService.checkSlot(slot);
         List<Allocation> list = load(date, slot);
         Map<Integer, String> invigilators = dao.findInvigilators(date, slot);
         List<String> lines = new ArrayList<>();
@@ -58,11 +85,11 @@ public class ReportService {
         for (Allocation a : list) {
             Room room = a.getSeat().getRoom();
             lines.add(String.join(",",
-                    date.toString(), slot, csv(room.getRoomName()),
-                    String.valueOf(a.getSeat().getRow()), String.valueOf(a.getSeat().getCol()),
-                    String.valueOf(a.getStudent().getRollNo()), csv(a.getStudent().getName()),
-                    csv(a.getStudent().getSubjectCode()),
-                    csv(invigilators.getOrDefault(room.getRoomId(), ""))));
+                date.toString(), slot, csv(room.getRoomName()),
+                String.valueOf(a.getSeat().getRow()), String.valueOf(a.getSeat().getCol()),
+                String.valueOf(a.getStudent().getRollNo()), csv(a.getStudent().getName()),
+                csv(a.getStudent().getSubjectCode()),
+                csv(invigilators.getOrDefault(room.getRoomId(), ""))));
         }
         try {
             Path dir = Paths.get("reports");
@@ -79,7 +106,7 @@ public class ReportService {
         List<Allocation> list = dao.findBySession(date, slot);
         if (list.isEmpty()) {
             throw new ValidationException("No allocation is saved for " + date + " (" + slot
-                    + "). Run it from the Allocation tab first.");
+                + "). Run it from the Allocation tab first.");
         }
         return list;
     }
