@@ -10,7 +10,7 @@
 - **Course:** Programming in Java (`25CSE0202`)
 - **Program:** B.E. Computer Science & Engineering — 3rd Semester (Batch 2025)
 - **Institution:** Department of Computer Science & Engineering, Chitkara University (CUIET), Punjab
-- **Faculty Mentor:** Dr. Jatin Arora (Assistant Professor, Department of CSE)
+- **Faculty Mentor:** Dr. Jatin Arora (Associate Professor, Department of CSE)
 
 ### Team Members
 
