@@ -1,12 +1,13 @@
 # VYAVASTHA (व्यवस्था)
 ### Intelligent Examination Seating & Invigilation Management System
 
-**Core Java (JDK 17+) • Java Swing • JDBC • MySQL 8.0 • Maven**
+**3rd Semester Final Project • Core Java (JDK 17+) • Java Swing • JDBC • MySQL 8.0 • Maven**
 
 ---
 
 ## 🎓 Academic & Team Information
 
+- **Project Type:** 3rd Semester Final Project
 - **Course:** Programming in Java (`25CSE0202`)
 - **Program:** B.E. Computer Science & Engineering — 3rd Semester (Batch 2025)
 - **Institution:** Department of Computer Science & Engineering, Chitkara University (CUIET), Punjab
