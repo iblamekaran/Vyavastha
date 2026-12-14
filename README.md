@@ -1,7 +1,7 @@
 # VYAVASTHA (व्यवस्था)
 ### Intelligent Examination Seating & Invigilation Management System
 
-**3rd Semester Final Project • Core Java (JDK 17+) • Java Swing • JDBC • MySQL 8.0 • Maven**
+**3rd Semester Final Project • Core Java (JDK 17+) • Java Swing • JDBC • MySQL 8.0**
 
 ---
 
@@ -80,7 +80,8 @@ The codebase enforces strict separation of concerns across four layers:
 
 ```
 Vyavastha/
-├── pom.xml                           # Maven configuration (Java 17+, MySQL Connector/J 8.3.0)
+├── build.bat                         # Compiles all Java sources using bundled JDBC driver
+├── run.bat                           # Builds and launches the Java Swing GUI (Main)
 ├── config.example.properties         # Template database configuration
 ├── config.properties                 # Local MySQL credentials (git-ignored)
 ├── .gitignore
@@ -130,7 +131,8 @@ Vyavastha/
         ├── InvigilatorPanel.java     # Invigilator management tab
         ├── AllocationPanel.java      # Execute or clear session allocations
         ├── ReportPanel.java          # Visual Seating Grid, Text Seating Chart & CSV export
-        └── SubjectColors.java        # Shared Swing badge/card color palette
+        ├── SubjectColors.java        # Shared Swing badge/card color palette
+        └── UITheme.java              # Shared rounded cards, buttons, fonts & table/tab theme
 ```
 
 ---
@@ -212,7 +214,7 @@ erDiagram
 ### Prerequisites
 - **Java Development Kit (JDK) 17 or higher** (verified on Java 25 LTS)
 - **MySQL Server 8.0** running on `localhost:3306`
-- **Apache Maven** (optional — you can also compile directly with `javac` using `lib/mysql-connector-j.jar`)
+- *(No external build tool required — `lib/mysql-connector-j.jar` is bundled in the repository.)*
 
 ### 1. Clone the Repository
 ```bash
@@ -240,20 +242,21 @@ db.password=your_password_here
 
 ## ▶️ Build & Run
 
-### Option A: Using Maven (CLI, IntelliJ IDEA, or Apache NetBeans)
-```bash
-mvn compile
-mvn exec:java
+### Option A: Using the Windows Build & Run Scripts (Recommended)
+Double-click `run.bat` in Explorer, or run from PowerShell / Command Prompt:
+```powershell
+.\build.bat   # Compile only -> out\production\Vyavastha
+.\run.bat     # Compile and launch the Java Swing GUI
 ```
-In **IntelliJ IDEA** or **Apache NetBeans**, open the project folder directly (`pom.xml` is auto-detected) and run `Main.java`.
 
 ### Option B: Using `javac` and `java` Directly (PowerShell on Windows)
 ```powershell
 New-Item -ItemType Directory -Force -Path "out\production\Vyavastha" | Out-Null
 $files = (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
-javac -cp "lib\mysql-connector-j.jar" -d "out\production\Vyavastha" $files
+javac -encoding UTF-8 -cp "lib\mysql-connector-j.jar" -d "out\production\Vyavastha" $files
 java -cp "out\production\Vyavastha;lib\mysql-connector-j.jar" Main
 ```
+In **IntelliJ IDEA**, **Apache NetBeans**, or **VS Code**, open the project folder, mark `src` as the Sources Root, add `lib/mysql-connector-j.jar` as a library dependency, and run `Main.java`.
 
 ### Option C: Run Console Demos
 - **No-Database Algorithm Demo**:

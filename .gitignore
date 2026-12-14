@@ -1,5 +1,4 @@
 out/
-target/
 build/
 nbproject/private/
 .idea/
@@ -11,3 +10,4 @@ config.properties
 generate_pptx.py
 generate_final_pptx.py
 *.pptx
+/JavaApplication3/nbproject/private/
